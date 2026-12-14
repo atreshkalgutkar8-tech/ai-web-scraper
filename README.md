@@ -9,7 +9,7 @@ The application has two parts:
 - A Spring Boot backend that accepts a webpage URL, downloads and extracts page content with Jsoup, then requests a summary from the Gemini API.
 - A React frontend that lets a user submit a URL and view the page title, extracted text, and AI-generated summary.
 
-The backend and frontend run as separate local development servers. The frontend's Vite development server forwards `/api` requests to the backend on port `8080`.
+The backend and frontend run as separate local development servers. When `VITE_API_BASE_URL` is unset, the frontend's Vite development server forwards `/api` requests to the backend on port `8080`. For production, set the frontend base URL to the deployed backend and configure the backend's allowed frontend origin.
 
 ## Features
 
@@ -58,6 +58,7 @@ ai-web-scraper-1/
 +-- frontend/
 |   +-- index.html
 |   +-- package.json
+|   +-- .env.example
 |   +-- vite.config.js
 |   +-- src/
 |       +-- App.jsx
@@ -135,7 +136,17 @@ You can also run `AiWebScraper1Application` from Spring Tools Suite or Eclipse. 
    npm run dev
    ```
 
-Open `http://localhost:5173` in a browser. Keep the Spring Boot backend running on port `8080`; Vite forwards frontend `/api` requests to it during development.
+Open `http://localhost:5173` in a browser. Keep the Spring Boot backend running on port `8080`; with `VITE_API_BASE_URL` unset, Vite forwards frontend `/api` requests to it during development. The frontend makes a `POST /api/scrape` request in both local and production configurations.
+
+### Frontend and backend deployment configuration
+
+For a Vercel frontend and Render backend:
+
+- In Vercel, set `VITE_API_BASE_URL` to `https://ai-web-scraper-5w6r.onrender.com` for the Production environment (and Preview too, if previews should call the same backend). Redeploy the frontend after changing a Vite environment variable.
+- In Render, set `FRONTEND_ORIGIN` to the exact origin of your deployed Vercel site, for example `https://your-project.vercel.app` (no path or trailing slash). The backend also allows `http://localhost:5173` and `http://127.0.0.1:5173` for local development.
+- Keep `GEMINI_API_KEY` configured only on Render or in the backend's local environment. Never configure it in Vercel or in a `VITE_*` variable.
+
+For local development, leave `VITE_API_BASE_URL` unset to use the Vite proxy. `frontend/.env.example` shows the production backend URL; copy it to `frontend/.env.local` only when you want the local frontend to call the deployed backend directly. Vite environment values are bundled into frontend assets, so only public configuration such as the backend URL belongs there.
 
 ## Gemini API Key Configuration
 

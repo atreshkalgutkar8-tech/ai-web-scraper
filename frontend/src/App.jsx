@@ -3,7 +3,8 @@ import ScrapeForm from './components/ScrapeForm.jsx'
 import ResultPanel from './components/ResultPanel.jsx'
 import './App.css'
 
-const API_PATH = '/api/scrape'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+const API_PATH = `${API_BASE_URL}/api/scrape`
 
 export default function App() {
   const [url, setUrl] = useState('')
